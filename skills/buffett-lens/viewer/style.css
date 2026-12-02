@@ -1,0 +1,54 @@
+:root { --bg:#0b0f14; --card:#121821; --card2:#18202b; --ink:#e6edf3; --muted:#8b98a5; --line:#232c38;
+  --good:#3fb950; --warn:#d29922; --bad:#f85149; --accent:#58a6ff; --violet:#d2a8ff }
+* { box-sizing:border-box }
+body { margin:0; font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif; color:var(--ink); background:var(--bg) }
+a { color:var(--accent) }
+header { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:22px; padding:14px 32px; border-bottom:1px solid var(--line); background:rgba(11,15,20,.92); backdrop-filter:blur(8px) }
+header .logo { letter-spacing:1.5px; font-size:13px }
+nav { display:flex; gap:18px; flex-wrap:wrap } nav a { color:var(--muted); text-decoration:none } nav a.on { color:var(--ink) }
+.global { margin-left:auto; display:flex; gap:10px; align-items:center; color:var(--muted); font-size:13px }
+.global input { width:150px; accent-color:var(--accent) } .global b { color:var(--ink); width:52px }
+main { max-width:1120px; margin:auto; padding:26px 32px 60px; animation:in .35s ease }
+footer { max-width:1120px; margin:auto; padding:0 32px 40px; color:var(--muted); font-size:12px }
+@keyframes in { from { opacity:0; transform:translateY(6px) } }
+h1 { font-size:22px; margin:0 0 4px } h2 { font-size:16px; margin:26px 0 10px } .sub { color:var(--muted) }
+.empty { padding:40px; text-align:center; color:var(--muted); background:var(--card); border-radius:14px; margin-top:16px }
+.empty code { background:var(--card2); padding:2px 8px; border-radius:6px; color:var(--ink) }
+.banner { background:rgba(63,185,80,.12); border:1px solid rgba(63,185,80,.4); border-radius:12px; padding:12px 16px; margin:14px 0 }
+.row { display:grid; grid-template-columns:190px 1fr 130px; gap:18px; align-items:center; padding:12px 16px; border-radius:12px; cursor:pointer; transition:background .15s; animation:in .4s ease backwards }
+.row:hover { background:var(--card) } .row .name b { font-size:16px } .row .dist { text-align:right; font-variant-numeric:tabular-nums } .row .dist b { font-size:17px; display:block }
+.chart { width:100%; height:auto; overflow:visible; display:block } .chart .tick { font-size:11px; fill:var(--muted) } .chart .strong { fill:var(--ink); font-weight:600 } .chart .axis { stroke:var(--line) }
+.ruler .track { fill:#1c2430 } .ruler .zone { fill:rgba(63,185,80,.28) } .ruler .mark-value { stroke:var(--ink); stroke-width:2 } .ruler .mark-buy { stroke:var(--muted) }
+.ruler .mark-price { fill:var(--accent) }
+.hero { background:var(--card); border-radius:18px; padding:24px 28px; margin-top:16px }
+.kpis { display:flex; gap:38px; flex-wrap:wrap; margin-bottom:10px } .kpis small { display:block; color:var(--muted); font-size:12px } .kpis span { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums }
+.slider { display:grid; grid-template-columns:130px 1fr 64px; gap:12px; align-items:center; margin:8px 0 } input[type=range] { accent-color:var(--accent) }
+.heat { border-collapse:collapse; margin-top:8px; font-variant-numeric:tabular-nums } .heat td,.heat th { padding:6px 11px; text-align:center; font-size:12.5px } .heat th { color:var(--muted); font-weight:400 }
+.heat td { border-radius:4px; cursor:pointer } .heat td.cur { outline:2px solid var(--ink) }
+details { background:var(--card); border-radius:14px; margin-top:12px; padding:14px 20px } summary { cursor:pointer; font-weight:600; list-style:none }
+summary::-webkit-details-marker { display:none } summary::before { content:'▸ '; color:var(--muted) } details[open] summary::before { content:'▾ ' }
+details > div { margin-top:12px; animation:in .3s ease }
+.series { stroke-width:2.4; fill:none; stroke-dasharray:1; stroke-dashoffset:1; animation:draw 1s ease forwards } @keyframes draw { to { stroke-dashoffset:0 } }
+.series.s0,.dot.s0 { stroke:var(--accent); fill:var(--accent) } .series.s1,.dot.s1 { stroke:var(--violet); fill:var(--violet) } .series.s2,.dot.s2 { stroke:var(--warn); fill:var(--warn) }
+.series { fill:none !important }
+.chart .bar { transform-origin:bottom; transform-box:fill-box; animation:grow .5s ease backwards } @keyframes grow { from { transform:scaleY(0) } }
+.chart .bar.base { fill:#484f58 } .chart .bar.up { fill:var(--good) } .chart .bar.down { fill:var(--bad) } .chart .bar.total { fill:var(--accent) } .chart .bar.alt { fill:var(--violet) }
+.tone-good { color:var(--good) } .tone-warn { color:var(--warn) } .tone-bad { color:var(--bad) } .tone-muted { color:var(--muted) }
+.badge { display:inline-block; font-size:11px; border:1px solid currentColor; border-radius:5px; padding:0 6px; margin-left:6px; white-space:nowrap }
+.qf li { margin:3px 0 } .qf .no { color:var(--bad) } .qf .yes { color:var(--good) } .qf small { color:var(--muted); margin-left:6px }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:24px } .three { display:grid; grid-template-columns:repeat(3,1fr); gap:16px }
+table.list { width:100%; border-collapse:collapse } table.list th { text-align:left; color:var(--muted); font-weight:400; font-size:12.5px } table.list th,table.list td { padding:9px 8px; border-bottom:1px solid var(--line) }
+table.list tr.click { cursor:pointer } table.list tr.click:hover { background:var(--card) }
+.num { text-align:right; font-variant-numeric:tabular-nums }
+.card { background:var(--card); border-radius:14px; padding:16px 18px } .card h3 { margin:0 0 8px; font-size:14px }
+.quote { border-left:2px solid var(--line); padding:4px 0 4px 12px; margin:10px 0; color:var(--muted) } .quote b { color:var(--ink); font-weight:500 }
+.chips { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 } .chips button { background:var(--card); border:1px solid var(--line); color:var(--muted); border-radius:99px; padding:5px 12px; cursor:pointer; font:inherit; font-size:13px }
+.chips button.on { color:var(--ink); border-color:var(--accent) }
+.matrix .quad { fill:rgba(63,185,80,.07) } .matrix .pt { cursor:pointer; transform-box:fill-box; transform-origin:center; animation:pop .45s ease backwards } @keyframes pop { from { opacity:0; transform:scale(.5) } }
+.matrix .pt circle { fill-opacity:.25; stroke-width:1.5 } .matrix .pt:hover circle { fill-opacity:.5 } .matrix .pt text { font-size:11px; font-weight:700; fill:var(--ink) }
+.matrix .tone-good circle { fill:var(--good); stroke:var(--good) } .matrix .tone-warn circle { fill:var(--warn); stroke:var(--warn) } .matrix .tone-bad circle { fill:var(--bad); stroke:var(--bad) } .matrix .tone-muted circle { fill:var(--muted); stroke:var(--muted) }
+.hbar { display:grid; grid-template-columns:220px 1fr 110px; gap:12px; align-items:center; padding:5px 0 } .hbar i { display:block; height:12px; background:var(--accent); border-radius:3px; transition:width .6s ease }
+.chg-new { color:var(--good) } .chg-added { color:var(--accent) } .chg-reduced { color:var(--warn) } .chg-sold { color:var(--bad) }
+.timeline { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(150px,1fr); gap:12px; overflow-x:auto; padding-bottom:8px }
+.score { display:grid; grid-template-columns:150px 1fr 30px; gap:10px; align-items:center; margin:4px 0 } .score i { display:block; height:10px; border-radius:3px; background:var(--violet) }
+@media (max-width:760px) { .row { grid-template-columns:1fr } .two,.three { grid-template-columns:1fr } header { flex-wrap:wrap } .global { margin-left:0 } }
