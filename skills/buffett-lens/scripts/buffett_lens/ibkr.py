@@ -83,7 +83,7 @@ def _run(request):
     line = next((l for l in proc.stdout.splitlines() if l.startswith("BL_JSON")), None)
     if proc.returncode or not line:
         raise IbkrError("IBKR request failed: " + (proc.stderr.strip()[-400:] or "no output") +
-                        "\nIf the port is open but requests time out, log in to IB Gateway again.")
+                        "\nIf the port is open but requests time out, IB Gateway is probably waiting for second-factor approval: approve the login in IBKR Mobile on your phone (or log in to IB Gateway again).")
     return json.loads(line[len("BL_JSON"):])
 
 
