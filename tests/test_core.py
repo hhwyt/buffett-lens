@@ -126,6 +126,18 @@ class SecTests(unittest.TestCase):
         self.assertEqual(data["series"]["debt_noncurrent"], {"2022": 100, "2023": 200, "2024": 220})
         self.assertEqual(data["series"]["debt_current"], {"2022": 10, "2023": 20, "2024": 22})
 
+    def test_long_term_debt_total_is_not_double_counted(self):
+        facts = _companyfacts()
+        us = facts["facts"]["us-gaap"]
+        us["LongTermDebt"] = {
+            "units": {"USD": [{"end": "2024-12-31", "val": 100, "form": "10-K"}]}
+        }
+        us["LongTermDebtCurrent"] = {
+            "units": {"USD": [{"end": "2024-12-31", "val": 20, "form": "10-K"}]}
+        }
+        derived = sec.derive(sec.extract(facts))
+        self.assertEqual(derived["2024"]["debt_to_equity"], round(100 / 700, 2))
+
     def test_missing_debt_gives_none(self):
         data = sec.extract(_companyfacts())
         derived = sec.derive(data)

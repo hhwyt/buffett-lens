@@ -107,29 +107,42 @@ def _annual_flow(rows):
 
 
 def _pick_instant(facts_root, names, unit):
-    """Merge instant candidates per year: the first tag with a value for that year wins."""
+    """Merge instant candidates per year: the first tag with a value for that year wins.
+
+    Returns (values, tags) where tags maps year to the candidate tag that supplied it.
+    """
     out = {}
+    tags = {}
     for name in names:
         node = facts_root.get("us-gaap", {}).get(name)
         if not node or unit not in node["units"]:
             continue
         for f in node["units"][unit]:
             if f.get("form") in ("10-K", "10-K/A") and "start" not in f:
-                out.setdefault(f["end"][:4], f["val"])
-    return out
+                year = f["end"][:4]
+                if year not in out:
+                    out[year] = f["val"]
+                    tags[year] = name
+    return out, tags
 
 
 def extract(companyfacts, years=10):
     """Turn a companyfacts document into {metric: {year: value}} for the last `years` fiscal years."""
     root = companyfacts["facts"]
     series = {}
+    debt_noncurrent_tags = {}
     for key, names in FLOW.items():
         series[key] = _annual_flow(_pick(root, names, "USD"))
     for key, names in INSTANT.items():
-        series[key] = _pick_instant(root, names, "USD")
+        values, tags = _pick_instant(root, names, "USD")
+        series[key] = values
+        if key == "debt_noncurrent":
+            debt_noncurrent_tags = tags
     series["shares"] = _annual_flow(_pick(root, SHARES, "shares"))
     all_years = sorted(series["net_income"] or series["revenue"])[-years:]
-    return {"years": all_years, "series": {k: {y: v[y] for y in all_years if y in v} for k, v in series.items()}}
+    debt_total_years = {y for y, tag in debt_noncurrent_tags.items() if tag == "LongTermDebt" and y in all_years}
+    return {"years": all_years, "series": {k: {y: v[y] for y in all_years if y in v} for k, v in series.items()},
+            "debt_total_years": debt_total_years}
 
 
 def derive(data):
@@ -140,7 +153,10 @@ def derive(data):
         rev, ni, shares = g("revenue"), g("net_income"), g("shares")
         da, capex, sbc = g("depreciation"), g("capex"), g("sbc") or 0
         dnc, dc = g("debt_noncurrent"), g("debt_current")
-        debt = (dnc or 0) + (dc or 0) if (dnc is not None or dc is not None) else None
+        if y in data.get("debt_total_years", ()):
+            debt = dnc
+        else:
+            debt = (dnc or 0) + (dc or 0) if (dnc is not None or dc is not None) else None
         invested = None if debt is None else (g("equity") or 0) + debt - (g("cash") or 0) - (g("short_term_investments") or 0)
         tax_rate = None
         if g("pretax_income") and g("income_tax") is not None and g("pretax_income") > 0:
