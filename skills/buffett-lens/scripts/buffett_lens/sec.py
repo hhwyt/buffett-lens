@@ -63,13 +63,22 @@ def get_json(url, retries=3):
         except urllib.error.URLError as e:
             if attempt == retries - 1:
                 raise SecError(f"Cannot reach SEC ({e.reason}). Check the network.")
+        except (TimeoutError, OSError):
+            if attempt == retries - 1:
+                raise SecError(f"SEC request timed out: {url}")
         time.sleep(3)
 
 
-def get_text(url):
-    req = urllib.request.Request(url, headers=user_agent())
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        return resp.read().decode("utf-8", "replace")
+def get_text(url, retries=3):
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=user_agent())
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                return resp.read().decode("utf-8", "replace")
+        except (TimeoutError, OSError):
+            if attempt == retries - 1:
+                raise SecError(f"SEC request timed out: {url}")
+            time.sleep(3)
 
 
 def ticker_to_cik(ticker):
