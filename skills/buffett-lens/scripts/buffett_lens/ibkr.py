@@ -3,6 +3,7 @@
 Nothing here places, changes or cancels orders: the connection is opened with readonly=True.
 """
 import json
+import random
 import shutil
 import socket
 import subprocess
@@ -76,7 +77,7 @@ def _run(request):
         raise IbkrError("No IB Gateway or TWS is listening (tried ports 4001, 7496, 4002, 7497). "
                         "Start it, log in, and enable the API in its settings.")
     cfg = config.load()
-    request = dict(request, host=cfg["ib_host"], port=port, client_id=73)
+    request = dict(request, host=cfg["ib_host"], port=port, client_id=random.randint(100, 999))
     proc = subprocess.run(
         ["uv", "run", "-q", "--no-project", "--with", "ib_async", "python", "-I", "-c", _SCRIPT, json.dumps(request)],
         capture_output=True, text=True, timeout=600, cwd=tempfile.gettempdir())
