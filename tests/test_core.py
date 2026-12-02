@@ -282,3 +282,15 @@ class ViewerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SplitFactorTest(unittest.TestCase):
+    def _facts(self, latest):
+        return {"facts": {"dei": {"EntityCommonStockSharesOutstanding": {"units": {"shares": [
+            {"end": "2026-02-10", "val": 31.7e6}, {"end": "2026-10-26", "val": latest}]}}}}}
+
+    def test_detects_forward_split(self):
+        self.assertEqual(sec.split_factor(self._facts(774.9e6), {"2025": 32.6e6}), 25)
+
+    def test_no_split(self):
+        self.assertEqual(sec.split_factor(self._facts(31.0e6), {"2025": 32.6e6}), 1)
