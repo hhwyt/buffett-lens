@@ -79,8 +79,8 @@ def _run(request):
     cfg = config.load()
     request = dict(request, host=cfg["ib_host"], port=port, client_id=random.randint(100, 999))
     proc = subprocess.run(
-        ["uv", "run", "-q", "--no-project", "--with", "ib_async", "python", "-I", "-c", _SCRIPT, json.dumps(request)],
-        capture_output=True, text=True, timeout=600, cwd=tempfile.gettempdir())
+        ["uv", "run", "-q", "--no-project", "--with", "ib_async>=2.0,<3", "python", "-I", "-c", _SCRIPT, json.dumps(request)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600, cwd=tempfile.gettempdir())
     line = next((l for l in proc.stdout.splitlines() if l.startswith("BL_JSON")), None)
     if proc.returncode or not line:
         raise IbkrError("IBKR request failed: " + (proc.stderr.strip()[-400:] or "no output") +

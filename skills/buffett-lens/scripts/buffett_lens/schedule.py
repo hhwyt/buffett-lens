@@ -1,5 +1,6 @@
 """Daily job (alerts + new 13F check) via launchd on macOS or Task Scheduler on Windows.
 Create it only after the user agrees."""
+import os
 import plistlib
 import subprocess
 import sys
@@ -28,6 +29,8 @@ def install(hour=8, minute=0):
         "Label": LABEL, "ProgramArguments": [sys.executable, str(BL), "daily", "--notify"],
         "StartCalendarInterval": {"Hour": hour, "Minute": minute},
         "StandardOutPath": str(log), "StandardErrorPath": str(log), "RunAtLoad": False,
+        # launchd starts jobs with a bare PATH (/usr/bin:/bin...), so uv in Homebrew or ~/.local/bin would be missing.
+        "EnvironmentVariables": {"PATH": os.environ.get("PATH", "/usr/bin:/bin:/usr/sbin:/sbin")},
     }
     path = _plist_path()
     path.parent.mkdir(parents=True, exist_ok=True)
