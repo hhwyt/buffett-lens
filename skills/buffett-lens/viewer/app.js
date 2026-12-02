@@ -14,7 +14,7 @@ const STR = {
     quick: '快筛', competence: '能力圈', moat: '护城河', moatTrend: { widening: '变宽', stable: '持平', narrowing: '变窄', unclear: '看不清' },
     roicChart: 'ROIC、毛利率、营业利润率（%）', oe: '所有者盈余（最近财年，每股美元）', oeUsed: '估值采用',
     oeSteps: ['净利润', '折旧摊销', '维持性资本开支', '股票报酬', '默认值'],
-    mgmt: '管理层与资本配置', dollar: '1 美元测试（过去 10 年）', retained: '留存利润', mcapGain: '市值增加',
+    mgmt: '管理层与资本配置', dollar: '1 美元测试', retained: '留存利润', mcapGain: '市值增加',
     perDollar: (x) => `每留存 1 美元，市值增加 ${x} 美元`, noHistory: '没有历史价格（需要 IBKR），只列留存利润',
     assumptions: '关键假设', wrong: '出现这些说明看错了', sell: '卖出检查', redFlags: '财报红旗', sources: '资料来源',
     letters: '相关股东信', status: { ok: '否', warn: '留意', bad: '是' }, analyzed: '分析于',
@@ -44,7 +44,7 @@ const STR = {
     quick: 'Quick filter', competence: 'Circle of competence', moat: 'Moat', moatTrend: { widening: 'widening', stable: 'stable', narrowing: 'narrowing', unclear: 'unclear' },
     roicChart: 'ROIC, gross margin, operating margin (%)', oe: 'Owner earnings (last fiscal year, $/share)', oeUsed: 'Used in valuation',
     oeSteps: ['Net income', 'D&A', 'Maintenance capex', 'Stock comp', 'Default'],
-    mgmt: 'Management and capital allocation', dollar: '$1 test (past 10 years)', retained: 'Retained earnings', mcapGain: 'Market value added',
+    mgmt: 'Management and capital allocation', dollar: '$1 test', retained: 'Retained earnings', mcapGain: 'Market value added',
     perDollar: (x) => `Each retained dollar became $${x} of market value`, noHistory: 'No price history (needs IBKR); retained earnings only',
     assumptions: 'Key assumptions', wrong: 'Signs the thesis is wrong', sell: 'Sell checks', redFlags: 'Accounting red flags', sources: 'Sources',
     letters: 'From the letters', status: { ok: 'No', warn: 'Watch', bad: 'Yes' }, analyzed: 'Analyzed',
@@ -193,14 +193,14 @@ function factsSeries(c, key) { const f = c.facts; return f ? f.years.map((y) => 
 
 function dollarTest(c) {
   const f = c.facts; if (!f) return '<div class="sub">—</div>';
-  const retained = f.years.reduce((a, y) => a + (f.derived[y]?.retained || 0), 0);
   const h = f.price_history, shares = f.series.shares || {};
-  const y0 = f.years[0], y1 = f.years[f.years.length - 1];
+  // Start from the first fiscal year that has both a share count and a price, so the two bars cover the same span.
+  const pAt = (yr) => { const row = h?.find((r) => r[0].startsWith(yr)); return row ? row[1] : null; };
+  const y0 = f.years.find((y) => shares[y] && pAt(y) != null) || f.years[0], y1 = f.years[f.years.length - 1];
+  const retained = f.years.filter((y) => y >= y0).reduce((a, y) => a + (f.derived[y]?.retained || 0), 0);
   let gain = null;
-  if (h && h.length > 2 && shares[y0] && shares[y1]) {
-    const pAt = (yr) => { const row = h.find((r) => r[0].startsWith(yr)); return row ? row[1] : null; };
-    const p0 = pAt(String(Number(y0) - 0)) ?? h[0][1], p1 = h[h.length - 1][1];
-    gain = p1 * shares[y1] - p0 * shares[y0];
+  if (h && h.length > 2 && shares[y0] && shares[y1] && pAt(y0) != null) {
+    gain = h[h.length - 1][1] * shares[y1] - pAt(y0) * shares[y0];
   }
   const w = 420, hh = 170, pad = 26, max = Math.max(retained, gain || 0, 1) * 1.15, yy = (v) => hh - pad - (Math.max(v, 0) / max) * (hh - pad * 2);
   let s = `<svg viewBox="0 0 ${w} ${hh}" class="chart"><rect x="80" y="${yy(retained)}" width="80" height="${hh - pad - yy(retained)}" class="bar base"/>
@@ -208,7 +208,7 @@ function dollarTest(c) {
   if (gain != null) {
     s += `<rect x="250" y="${yy(gain)}" width="80" height="${Math.max(2, hh - pad - yy(gain))}" class="bar ${gain >= retained ? 'up' : 'down'}"/>
       <text x="290" y="${hh - 6}" class="tick" text-anchor="middle">${STR.mcapGain} ${big(gain)}</text>
-      <text x="${w / 2}" y="14" class="tick strong" text-anchor="middle">${STR.perDollar(retained > 0 ? (gain / retained).toFixed(1) : '—')}</text>`;
+      <text x="${w / 2}" y="14" class="tick strong" text-anchor="middle">${STR.perDollar(retained > 0 ? (gain / retained).toFixed(1) : '—')}（${y0}–${y1}）</text>`;
   } else s += `<text x="${w / 2}" y="14" class="tick" text-anchor="middle">${STR.noHistory}</text>`;
   return s + '</svg>';
 }
